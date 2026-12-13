@@ -1,0 +1,24 @@
+Method: headless Chromium (Playwright) opened the chart page; an LLM (gemini-3.5-flash-lite) wrote this JavaScript, executed inside the page, which reads the chart data and returns {assignment, values}.
+
+async function extractData() {
+  const assignment = document.getElementById('aid').textContent.trim();
+  const values = {};
+  
+  const tip = document.getElementById('tip');
+  const rects = document.querySelectorAll('svg rect');
+  
+  for (let r of rects) {
+    r.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, pageX: 0, pageY: 0 }));
+    const text = tip.textContent; // format: "D01: $12,345"
+    const match = text.match(/(D\d+):\s*\$(\d[\d,]*)/);
+    if (match) {
+      const code = match[1];
+      const val = parseInt(match[2].replace(/,/g, ''), 10);
+      values[code] = val;
+    }
+    r.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+  }
+  
+  return { assignment, values };
+}
+return await extractData();
