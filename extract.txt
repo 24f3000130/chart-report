@@ -2,20 +2,21 @@ Method: headless Chromium (Playwright) opened the chart page; an LLM (gemini-3.5
 
 async function extractData() {
   const assignment = document.getElementById('aid').textContent.trim();
-  const svg = document.getElementById('chart');
-  const tip = document.getElementById('tip');
-  const rects = svg.querySelectorAll('rect');
+  const rects = document.querySelectorAll('svg rect');
   const values = {};
-
-  for (const r of rects) {
-    r.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, pageX: 0, pageY: 0 }));
-    const text = tip.textContent;
-    // Expected format: D01: $12,345
-    const match = text.match(/(D\d+):\s*\$([\d,]+)/);
+  
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    const dateCode = 'D' + String(i + 1).padStart(2, '0');
+    
+    // Dispatch mouseover to trigger tooltip
+    r.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    const tip = document.getElementById('tip');
+    const text = tip.textContent; // e.g. "D01: $12,345"
+    
+    const match = text.replace(/,/g, '').match(/\$([0-9]+)/);
     if (match) {
-      const code = match[1];
-      const val = parseInt(match.value || match[2].replace(/,/g, ''), 10);
-      values[code] = val;
+      values[dateCode] = parseInt(match[1], 10);
     }
     r.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
   }
